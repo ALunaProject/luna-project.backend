@@ -65,7 +65,6 @@ public class UserService {
         return new UserResponseDto(
                 savedUser.getId(),
                 savedUser.getUsername(),
-                savedUser.getEmail(),
                 savedUser.getRole().getRole()
 
         );
@@ -78,7 +77,6 @@ public class UserService {
         return new UserResponseDto(
                 user.getId(),
                 user.getUsername(),
-                user.getEmail(),
                 user.getProfilePicUrl(),
                 user.getBannerUrl(),
                 user.getRole().getRole(),

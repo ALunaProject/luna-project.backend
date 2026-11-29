@@ -14,17 +14,15 @@ public class UserResponseDto {
 
     private UUID id;
     private String username;
-    private String email;
     private String profilePicUrl;
     private String bannerUrl;
     private String role;
     private String bio;
 
 
-    public UserResponseDto(UUID id, String username, String email, String role) {
+    public UserResponseDto(UUID id, String username, String role) {
         this.id =  id;
         this.username = username;
-        this.email = email;
         this.role = role;
     }
 
@@ -36,7 +34,6 @@ public class UserResponseDto {
     public UserResponseDto(User user) {
         this.id = user.getId();
         this.username = user.getUsername();
-        this.email = user.getEmail();
         this.profilePicUrl = user.getProfilePicUrl();
         this.bannerUrl = user.getBannerUrl();
         this.bio = user.getBio();
