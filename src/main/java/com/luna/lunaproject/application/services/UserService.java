@@ -4,10 +4,8 @@ import com.luna.lunaproject.application.dto.user.UserCreateDto;
 import com.luna.lunaproject.application.dto.user.UserResponseDto;
 import com.luna.lunaproject.application.dto.user.UserUpdateDto;
 import com.luna.lunaproject.application.exceptions.*;
-import com.luna.lunaproject.domain.entity.Comment;
 import com.luna.lunaproject.domain.entity.GameList;
 import com.luna.lunaproject.domain.entity.User;
-import com.luna.lunaproject.domain.enums.CommentTargetType;
 import com.luna.lunaproject.domain.enums.ListType;
 import com.luna.lunaproject.domain.enums.UserRole;
 import com.luna.lunaproject.domain.repository.CommentRepository;
@@ -131,7 +129,7 @@ public class UserService {
         User user = findOrThrow(userId);
         validateOwnership(userId);
         commentRepository.deleteByTargetId(userId.toString());
-        postRepository.deleteByTargetId(userId.toString());
+        postRepository.deleteByUserId(userId);
         userRepository.deleteById(userId);
         return "User deleted successfully";
     }
