@@ -1,6 +1,8 @@
 package com.luna.lunaproject.domain.repository;
 
 import com.luna.lunaproject.domain.entity.Report;
+import com.luna.lunaproject.domain.enums.CommentTargetType;
+import com.luna.lunaproject.domain.enums.ReportTargetType;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,4 +15,6 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
 
     @EntityGraph(attributePaths = "author")
     List<Report> findAllByOrderByCreationDateDesc();
+
+    void deleteByTargetTypeAndTargetId(ReportTargetType type, String targetId);
 }

@@ -8,11 +8,9 @@ import com.luna.lunaproject.application.exceptions.ForbiddenOperationException;
 import com.luna.lunaproject.application.exceptions.ResourceNotFoundException;
 import com.luna.lunaproject.domain.entity.*;
 import com.luna.lunaproject.domain.enums.CommentTargetType;
+import com.luna.lunaproject.domain.enums.ReportTargetType;
 import com.luna.lunaproject.domain.enums.UserRole;
-import com.luna.lunaproject.domain.repository.CommentRepository;
-import com.luna.lunaproject.domain.repository.GameRepository;
-import com.luna.lunaproject.domain.repository.PostRepository;
-import com.luna.lunaproject.domain.repository.UserRepository;
+import com.luna.lunaproject.domain.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -34,6 +32,7 @@ public class CommentService {
     private final UserRepository userRepository;
     private final GameCacheService gameCacheService;
     private final NewsCacheService newsCacheService;
+    private final ReportRepository reportRepository;
 
 
     @Transactional
@@ -103,6 +102,7 @@ public class CommentService {
     public String delete(UUID commentId) {
         Comment comment = findOrThrow(commentId);
         validateCanDelete(comment);
+        reportRepository.deleteByTargetTypeAndTargetId(ReportTargetType.COMMENT, commentId.toString());
         commentRepository.delete(comment);
         return "Comment deleted successfully";
     }
