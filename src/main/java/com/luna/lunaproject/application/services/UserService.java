@@ -4,11 +4,15 @@ import com.luna.lunaproject.application.dto.user.UserCreateDto;
 import com.luna.lunaproject.application.dto.user.UserResponseDto;
 import com.luna.lunaproject.application.dto.user.UserUpdateDto;
 import com.luna.lunaproject.application.exceptions.*;
+import com.luna.lunaproject.domain.entity.Comment;
 import com.luna.lunaproject.domain.entity.GameList;
 import com.luna.lunaproject.domain.entity.User;
+import com.luna.lunaproject.domain.enums.CommentTargetType;
 import com.luna.lunaproject.domain.enums.ListType;
 import com.luna.lunaproject.domain.enums.UserRole;
+import com.luna.lunaproject.domain.repository.CommentRepository;
 import com.luna.lunaproject.domain.repository.GameListRepository;
+import com.luna.lunaproject.domain.repository.PostRepository;
 import com.luna.lunaproject.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -27,6 +31,8 @@ public class UserService {
     private final UserRepository userRepository;
     private final ImageUploadService imageUploadService;
     private final GameListRepository listRepository;
+    private final CommentRepository commentRepository;
+    private final PostRepository postRepository;
 
     public List<UserResponseDto> findAll() {
         List<User> users = userRepository.findAll();
@@ -122,14 +128,12 @@ public class UserService {
     }
 
     public String deleteUser(UUID userId) {
+        User user = findOrThrow(userId);
         validateOwnership(userId);
-
-        if  (userRepository.findById(userId).isPresent()) {
-            userRepository.deleteById(userId);
-            return "User deleted successfully";
-        }else {
-            return "User not found with id: " + userId;
-        }
+        commentRepository.deleteByTargetId(userId.toString());
+        postRepository.deleteByTargetId(userId.toString());
+        userRepository.deleteById(userId);
+        return "User deleted successfully";
     }
 
     public UserResponseDto updateProfilePicture(UUID userId, MultipartFile file) {
@@ -156,6 +160,11 @@ public class UserService {
         User updatedUser = userRepository.save(user);
 
         return new UserResponseDto(updatedUser.getId(), updatedUser.getUsername());
+    }
+
+    private User findOrThrow(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User não encontrado com esse id: " + id));
     }
 
     private void validateOwnership(UUID userId) {

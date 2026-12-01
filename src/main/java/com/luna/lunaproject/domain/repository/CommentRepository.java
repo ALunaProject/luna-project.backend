@@ -24,6 +24,8 @@ public interface CommentRepository extends JpaRepository<Comment, UUID> {
 
     void deleteByTargetTypeAndTargetId(CommentTargetType type, String targetId);
 
+    void deleteByTargetId(String targetId);
+
     Optional<Comment> findFirstByAuthorIdOrderByCreationDateDesc(UUID authorId);
 
     boolean existsByAuthorIdAndTargetTypeAndTargetIdAndContentIgnoreCase(
