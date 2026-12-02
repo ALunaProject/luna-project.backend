@@ -269,7 +269,7 @@ Validar os fluxos funcionais, as regras de negócio, a autorização e os contra
 | R9 | **Média** | Renomeação de lista não valida duplicidade; criação valida | `GameListServices.java:38-52,84-97` | LST-11 |
 | R10 | **Média** | `PostRequestDto.content` sem `@NotBlank`; edição ignora `tagIds` e só altera `content` | `PostRequestDto.java:12-16`, `PostService.java:60-69` | PST-04, PST-10 |
 | R11 | **Média** | Comentários usam `targetId` textual; exclusão de post deixa comentários órfãos | `Comment.java:30-32`, `PostService.java:51-58` | PST-13 |
-| R12 | **Média** | README desatualizado: endpoints, roles, refresh token, Flyway, PostgreSQL/H2 e Actuator não correspondem ao código | `README.md` vs `SecurityConfig.java`, `pom.xml`, `application.properties` | Todos os módulos |
+| R12 | **Média** | README desatualizado: endpoints, roles, refresh token, Flyway, PostgreSQL/H2 e Actuator não correspondem ao código | `README.md` vs `SecurityConfig.java`, `pom.xml`, `application-prod.properties` | Todos os módulos |
 | R13 | **Média** | `GET /api/users` e `/api/users/{id}` são públicos e expõem e-mail; `POST /api/games` é público, mas README indica ADMIN | `SecurityConfig.java:39-66`, `UserResponseDto.java` | USR-09, GAM-06 |
 | R14 | **Baixa** | `GET /api/lists/{userId}` de usuário inexistente retorna `200 []` | `GameListServices.java:116-128` | LST-13 |
 | R15 | **Baixa** | Upload valida apenas o `Content-Type` declarado, não os magic bytes do arquivo | `ImageUploadService.java:37-49` | IMG-05 |
