@@ -7,10 +7,12 @@ import com.luna.lunaproject.application.exceptions.ResourceNotFoundException;
 import com.luna.lunaproject.domain.entity.Post;
 import com.luna.lunaproject.domain.entity.User;
 import com.luna.lunaproject.domain.enums.CommentTargetType;
+import com.luna.lunaproject.domain.enums.ReportTargetType;
 import com.luna.lunaproject.domain.enums.UserRole;
 import com.luna.lunaproject.domain.model.TagCatalog;
 import com.luna.lunaproject.domain.repository.CommentRepository;
 import com.luna.lunaproject.domain.repository.PostRepository;
+import com.luna.lunaproject.domain.repository.ReportRepository;
 import com.luna.lunaproject.domain.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -29,6 +31,7 @@ public class PostService {
     private final PostRepository postRepository;
     private final UserRepository userRepository;
     private final CommentRepository commentRepository;
+    private final ReportRepository reportRepository;
 
     public PostResponseDto createPost(PostRequestDto postRequestDto, UUID user_id) {
         Post post = new Post();
@@ -59,6 +62,7 @@ public class PostService {
 
         // apaga os comentários do post para não ficarem órfãos
         commentRepository.deleteByTargetTypeAndTargetId(CommentTargetType.POST, postId.toString());
+        reportRepository.deleteByTargetTypeAndTargetId(ReportTargetType.POST, postId.toString());
         postRepository.delete(post);
         return "Post deleted successfully";
     }

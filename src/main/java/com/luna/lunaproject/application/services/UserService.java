@@ -8,12 +8,12 @@ import com.luna.lunaproject.domain.entity.GameList;
 import com.luna.lunaproject.domain.entity.User;
 import com.luna.lunaproject.domain.enums.ListType;
 import com.luna.lunaproject.domain.enums.UserRole;
-import com.luna.lunaproject.domain.repository.GameListRepository;
-import com.luna.lunaproject.domain.repository.UserRepository;
+import com.luna.lunaproject.domain.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -27,6 +27,9 @@ public class UserService {
     private final UserRepository userRepository;
     private final ImageUploadService imageUploadService;
     private final GameListRepository listRepository;
+    private final CommentRepository commentRepository;
+    private final PostRepository postRepository;
+    private final ReportRepository reportRepository;
 
     public List<UserResponseDto> findAll() {
         List<User> users = userRepository.findAll();
@@ -121,15 +124,21 @@ public class UserService {
         );
     }
 
+    @Transactional
     public String deleteUser(UUID userId) {
+        findOrThrow(userId);
         validateOwnership(userId);
 
-        if  (userRepository.findById(userId).isPresent()) {
-            userRepository.deleteById(userId);
-            return "User deleted successfully";
-        }else {
-            return "User not found with id: " + userId;
-        }
+        postRepository.findByUserId(userId)
+                .forEach(post -> commentRepository.deleteByTargetId(post.getId().toString()));
+
+        postRepository.deleteByUserId(userId);
+        commentRepository.deleteByTargetId(userId.toString());
+        commentRepository.deleteByAuthorId(userId);
+        listRepository.deleteByUserId(userId);
+        reportRepository.deleteByAuthorId(userId);
+        userRepository.deleteById(userId);
+        return "User deleted successfully";
     }
 
     public UserResponseDto updateProfilePicture(UUID userId, MultipartFile file) {
@@ -156,6 +165,11 @@ public class UserService {
         User updatedUser = userRepository.save(user);
 
         return new UserResponseDto(updatedUser.getId(), updatedUser.getUsername());
+    }
+
+    private User findOrThrow(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("User não encontrado com esse id: " + id));
     }
 
     private void validateOwnership(UUID userId) {

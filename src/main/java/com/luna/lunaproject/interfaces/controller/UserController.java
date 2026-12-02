@@ -62,8 +62,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public String deleteUserById(@PathVariable UUID id) {
-        userService.deleteUser(id);
-        return "User has been deleted";
+        return userService.deleteUser(id);
     }
 
     @GetMapping("/{userId}/comments")
