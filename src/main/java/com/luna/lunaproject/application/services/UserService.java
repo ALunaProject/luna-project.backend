@@ -8,14 +8,12 @@ import com.luna.lunaproject.domain.entity.GameList;
 import com.luna.lunaproject.domain.entity.User;
 import com.luna.lunaproject.domain.enums.ListType;
 import com.luna.lunaproject.domain.enums.UserRole;
-import com.luna.lunaproject.domain.repository.CommentRepository;
-import com.luna.lunaproject.domain.repository.GameListRepository;
-import com.luna.lunaproject.domain.repository.PostRepository;
-import com.luna.lunaproject.domain.repository.UserRepository;
+import com.luna.lunaproject.domain.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -31,6 +29,7 @@ public class UserService {
     private final GameListRepository listRepository;
     private final CommentRepository commentRepository;
     private final PostRepository postRepository;
+    private final ReportRepository reportRepository;
 
     public List<UserResponseDto> findAll() {
         List<User> users = userRepository.findAll();
@@ -125,11 +124,19 @@ public class UserService {
         );
     }
 
+    @Transactional
     public String deleteUser(UUID userId) {
-        User user = findOrThrow(userId);
+        findOrThrow(userId);
         validateOwnership(userId);
-        commentRepository.deleteByTargetId(userId.toString());
+
+        postRepository.findByUserId(userId)
+                .forEach(post -> commentRepository.deleteByTargetId(post.getId().toString()));
+
         postRepository.deleteByUserId(userId);
+        commentRepository.deleteByTargetId(userId.toString());
+        commentRepository.deleteByAuthorId(userId);
+        listRepository.deleteByUserId(userId);
+        reportRepository.deleteByAuthorId(userId);
         userRepository.deleteById(userId);
         return "User deleted successfully";
     }

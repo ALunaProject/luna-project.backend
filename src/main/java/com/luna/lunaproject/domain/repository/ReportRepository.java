@@ -16,5 +16,7 @@ public interface ReportRepository extends JpaRepository<Report, UUID> {
     @EntityGraph(attributePaths = "author")
     List<Report> findAllByOrderByCreationDateDesc();
 
+    void deleteByAuthorId(UUID authorId);
+
     void deleteByTargetTypeAndTargetId(ReportTargetType type, String targetId);
 }

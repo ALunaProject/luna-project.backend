@@ -14,4 +14,5 @@ public interface GameListRepository extends JpaRepository<GameList, UUID> {
     List<GameList> findAllByUserId(UUID userId);
     boolean existsByUserIdAndNameIgnoreCase(UUID userId, String name);
     Optional<GameList> findByUserIdAndListType(UUID userId, ListType listType);
+    void deleteByUserId(UUID userId);
 }
