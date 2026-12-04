@@ -50,11 +50,6 @@ public class PostService {
         return new PostResponseDto(findOrThrow(postId));
     }
 
-    public List<PostResponseDto> getAllPosts() {
-        List<Post> post = postRepository.findAll();
-        return post.stream().map(PostResponseDto::new).toList();
-    }
-
     @Transactional
     public String deletePost(UUID postId) {
         Post post = findOrThrow(postId);
@@ -65,6 +60,13 @@ public class PostService {
         reportRepository.deleteByTargetTypeAndTargetId(ReportTargetType.POST, postId.toString());
         postRepository.delete(post);
         return "Post deleted successfully";
+    }
+
+    @Transactional(readOnly = true)
+    public List<PostResponseDto> getAllPosts() {
+        return postRepository.findAllWithUser().stream()
+                .map(PostResponseDto::new)
+                .toList();
     }
 
     @Transactional
